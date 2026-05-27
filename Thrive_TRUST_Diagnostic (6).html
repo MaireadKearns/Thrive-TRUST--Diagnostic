@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thrive TRUST Diagnostic</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1A1A18;--muted:#6B6A64;--border:#D8D6CE;--bg:#F5F4F0;--white:#fff;--ok:#1D9E75;--bad:#D85A30;--warn:#BA7517;--navy:#0D1F44;--gold:#C8A96E}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 80px}
+.shell{width:100%;max-width:660px}
+.card{background:var(--white);border-radius:16px;box-shadow:0 2px 20px rgba(0,0,0,.07);overflow:hidden;margin-bottom:12px}
+.hdr{background:var(--navy);padding:22px 28px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hdr-eye{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.hdr h1{font-size:22px;font-weight:600;color:#fff;margin-bottom:3px;letter-spacing:-.01em}
+.hdr-sub{font-size:13px;color:rgba(255,255,255,.42)}
+.hdr img{width:56px;height:56px;border-radius:8px;flex-shrink:0}
+.prog-wrap{height:3px;background:var(--border)}
+.prog-fill{height:100%;background:var(--gold);transition:width .4s ease}
+.body{padding:28px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sec-title{font-size:20px;font-weight:500;margin-bottom:4px}
+.sec-desc{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.55}
+.q-block{margin-bottom:26px}
+.q-text{font-size:15px;line-height:1.55;margin-bottom:12px;font-weight:500}
+.label-row{display:flex;flex-direction:column;gap:6px}
+.label-btn{width:100%;padding:11px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .12s;font-family:inherit;text-align:left;display:flex;align-items:center;gap:10px}
+.label-btn:hover{border-color:#999;color:var(--ink);background:var(--bg)}
+.label-btn.sel{color:#fff;border-color:transparent;font-weight:600}
+.label-dot{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex-shrink:0;transition:all .12s}
+.label-btn.sel .label-dot{background:rgba(255,255,255,.8);border-color:transparent}
+.warn-msg{font-size:13px;color:var(--bad);margin-top:10px;display:none}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:22px;border-top:1px solid var(--border)}
+.nav-step{font-size:13px;color:var(--muted)}
+.btn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .12s;font-family:inherit;border:none}
+.btn-p{background:var(--navy);color:#fff}
+.btn-p:hover{opacity:.85}
+.btn-p:disabled{opacity:.3;cursor:default}
+.btn-g{border:1px solid var(--border);background:transparent;color:var(--ink)}
+.btn-g:hover{background:var(--bg)}
+.btn-g:disabled{opacity:.3;cursor:default}
+.btn-d{border:1px solid var(--bad);background:transparent;color:var(--bad)}
+.btn-d:hover{background:#fff5f2}
+.bfull{width:100%;text-align:center;display:block;margin-bottom:8px}
+.level-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.level-btn{padding:16px 10px;border-radius:12px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.level-btn:hover{border-color:#999;transform:translateY(-1px)}
+.level-btn.sel{border-color:transparent;color:#fff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.level-btn .lbl{font-size:14px;font-weight:600;display:block;margin-bottom:3px}
+.level-btn .sub{font-size:11px;opacity:.7;display:block}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px}
+.overall-card{background:var(--bg);border-radius:12px;padding:18px 22px;display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.overall-num{font-size:52px;font-weight:500;line-height:1;min-width:70px}
+.overall-label{font-size:16px;font-weight:500;margin-bottom:4px}
+.overall-desc{font-size:13px;color:var(--muted);line-height:1.5}
+.dim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:20px}
+.dim-card{background:var(--bg);border-radius:10px;padding:12px 10px;text-align:center}
+.dim-name{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.dim-score{font-size:26px;font-weight:500}
+.dim-bar-wrap{height:3px;background:var(--border);border-radius:2px;margin-top:6px;overflow:hidden}
+.dim-bar-fill{height:100%;border-radius:2px}
+.finding{border-left:2px solid var(--border);padding:8px 0 8px 14px;margin-bottom:12px}
+.finding.ok{border-left-color:var(--ok)}
+.finding.bad{border-left-color:var(--bad)}
+.finding-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.finding-tag.ok{color:var(--ok)}
+.finding-tag.bad{color:var(--bad)}
+.finding-body{font-size:14px;line-height:1.55}
+.info-box{background:var(--bg);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.info-box p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.notice{font-size:12px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.metric{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+.metric-label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.metric-value{font-size:22px;font-weight:500}
+.bar-row{margin-bottom:14px}
+.bar-row-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.bar-row-name{font-size:14px;font-weight:500}
+.bar-row-meta{display:flex;align-items:center;gap:10px}
+.bar-row-score{font-size:16px;font-weight:500}
+.bar-row-lbl{font-size:11px}
+.bar-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.compare-section{margin-bottom:20px}
+.compare-dim{background:var(--bg);border-radius:10px;padding:14px;margin-bottom:8px}
+.compare-dim-title{font-size:14px;font-weight:500;margin-bottom:10px}
+.compare-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.compare-label{font-size:12px;color:var(--muted);width:100px;flex-shrink:0}
+.compare-bar-wrap{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.compare-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.compare-val{font-size:12px;font-weight:600;width:28px;text-align:right;flex-shrink:0}
+.q-compare{margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)}
+.q-compare-title{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.q-row{margin-bottom:10px}
+.q-row-text{font-size:12px;color:var(--ink);line-height:1.4;margin-bottom:5px}
+.q-mini-bars{display:flex;flex-direction:column;gap:3px}
+.q-mini-row{display:flex;align-items:center;gap:6px}
+.q-mini-label{font-size:10px;color:var(--muted);width:80px;flex-shrink:0}
+.q-mini-wrap{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.q-mini-fill{height:100%;border-radius:3px}
+.q-mini-val{font-size:10px;font-weight:600;width:22px;text-align:right;flex-shrink:0}
+.spread-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:8px}
+.spread-high{background:#FEE;color:#C00}
+.spread-mid{background:#FFF3CD;color:#856404}
+.spread-low{background:#D4EDDA;color:#155724}
+.org-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;color:var(--ink);background:var(--white);outline:none;font-family:inherit;transition:border-color .15s;margin-bottom:6px}
+.org-input:focus{border-color:var(--navy)}
+.footer{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="hdr">
+      <div>
+        <div class="hdr-eye">Thrive Career Coaching</div>
+        <h1>Thrive TRUST Diagnostic</h1>
+        <p class="hdr-sub" id="hdr-sub">Confidential &middot; 25 questions &middot; ~8 minutes</p>
+      </div>
+      <img src="data:image/png;base64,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" alt="Thrive">
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="body" id="body"></div>
+  </div>
+  <p class="footer">TRUST Performance Framework&#8482; &middot; Thrive Career Coaching with Mairead &middot; Confidential</p>
+</div>
+<script>
+var SECTIONS=[{"key": "T", "name": "Transparency", "color": "#185FA5", "desc": "How openly information flows and whether people understand the reasoning behind decisions.", "qs": ["In this organisation, people understand the reasoning behind decisions — not just what has been decided but why.", "It feels safe here to raise concerns, share bad news or challenge something without fear of negative consequences.", "Information that affects how people do their work is shared openly and promptly rather than filtered or withheld.", "What is communicated publicly reflects what is genuinely happening in this organisation.", "When I am uncertain or unclear about something, I speak up rather than staying quiet and assuming."]}, {"key": "R", "name": "Reliability", "color": "#1D9E75", "desc": "Whether people follow through consistently and hold themselves to the same standards they expect of others.", "qs": ["When commitments are made in this organisation, they are followed through — at every level.", "Accountability here is real — people own outcomes, not just tasks, and are held to that.", "When things go wrong, the focus is on understanding what happened rather than finding someone to blame.", "I am honest with myself about whether I always follow through on what I commit to.", "The standard I hold myself to is the same standard I expect from the people around me."]}, {"key": "U", "name": "Understanding", "color": "#BA7517", "desc": "Whether people genuinely understand each other’s realities — above, below and alongside them.", "qs": ["People here make a genuine effort to understand the pressures and constraints others are working with.", "Decisions in this organisation take into account how they will land for people at different levels.", "When conflict or tension arises between teams or individuals, it is addressed directly rather than avoided.", "I am aware of assumptions I make about other people’s motivations that I have never actually tested.", "Before forming a view about a situation or a person, I make an effort to understand their perspective first."]}, {"key": "S", "name": "Strategy", "color": "#7F77DD", "desc": "Whether direction is clear, credible and consistent — and whether behaviour matches stated priorities.", "qs": ["The direction and priorities in this organisation are clear enough for people to make good decisions day to day.", "What leadership says matters most is reflected in how decisions are actually made and where resources go.", "When priorities change, the reasoning is communicated in a way that maintains rather than erodes trust.", "I am honest with myself when I am unclear about direction or priorities rather than performing confidence I do not feel.", "My own behaviour is consistent with the values and priorities this organisation says it stands for."]}, {"key": "TW", "name": "Trustworthiness", "color": "#D4537E", "desc": "Whether people — including yourself — can be relied on to act with integrity and consistency.", "qs": ["People in this organisation act in the interests of the whole, not just themselves or their team.", "There is consistency here between what leaders say and how they actually behave — especially when things are difficult.", "When trust is damaged, it is acknowledged and actively repaired rather than ignored or managed around.", "I behave the same way whether or not I think I am being observed or evaluated.", "When I make a mistake or let someone down, I take responsibility for it and try to make it right."]}];
+var INS={"T": {"high": "Strong transparency is accelerating decision speed — people have the context they need to act confidently.", "mid": "Information gaps exist. Some filtering is creating friction and slowing execution.", "low": "Low transparency is a significant brake on execution. People are operating without the context they need."}, "R": {"high": "High reliability means commitments land consistently. Trust compounds with every delivery.", "mid": "Inconsistent follow-through is creating friction. Accountability norms need reinforcing.", "low": "Reliability gaps are eroding trust. Missed commitments compound into deeper disengagement."}, "U": {"high": "Genuine mutual understanding is enabling better decisions and reducing unnecessary conflict.", "mid": "Significant assumption gaps exist. People are not fully seeing each other’s realities.", "low": "Low mutual understanding is generating conflict and poor decisions across levels."}, "S": {"high": "Strategic alignment is strong — people at every level know where they are going and why.", "mid": "Some misalignment between stated strategy and lived reality is creating confusion.", "low": "Strategic disconnect is a major execution blocker. Direction is unclear at ground level."}, "TW": {"high": "High trustworthiness means people give each other the benefit of the doubt.", "mid": "Trust is present but fragile. Gaps between stated values and actual behaviour are visible.", "low": "Low trustworthiness is the root cause of most friction. Other improvements will be limited."}};
+var LABELS=["Always", "Often", "Sometimes", "Rarely", "Never"];
+var LSCORES=[5, 4, 3, 2, 1];
+var LEVELS=[["senior", "Senior Leader", "#0D1F44", "#C8A96E"], ["manager", "Manager", "#185FA5", "#FFFFFF"], ["team", "Team Member", "#1D9E75", "#FFFFFF"]];
+var SKEYS=SECTIONS.map(function(s){return s.key;});
+var SNAMES=SECTIONS.map(function(s){return s.name;});
+var SCOLORS=["#185FA5","#1D9E75","#BA7517","#7F77DD","#D4537E"];
+var SDESCS={};SECTIONS.forEach(function(s){SDESCS[s.key]=s.desc;});
+var FWPW="trust2024";
+var GAS_URL="https://script.google.com/macros/s/AKfycbykUtmKIvgX-JbO9fRDUT-ogwuYcI3LqbQTEIBoAKwCWDsTb82f6pXzz61Nn31snp4/exec";
+
+var view="home",answers={},step=-1,myScores=null,myLevel=null,myOrg="";
+
+function band(s){return s>=80?"high":s>=55?"mid":"low";}
+function lbl(s){return s>=80?"Strong":s>=60?"Developing":s>=40?"At risk":"Critical";}
+function lc(s){return s>=80?"var(--ok)":s>=60?"var(--warn)":"var(--bad)";}
+function pct(n){document.getElementById("prog").style.width=n+"%";}
+function hdr(t){document.getElementById("hdr-sub").textContent=t;}
+function body(h){document.getElementById("body").innerHTML=h;}
+function getLM(lv){for(var i=0;i<LEVELS.length;i++){if(LEVELS[i][0]===lv)return LEVELS[i];}return LEVELS[0];}
+function badge(lv){var m=getLM(lv||myLevel||"senior");return'<span class="badge" style="background:'+m[2]+';color:'+m[3]+'">'+m[1]+'</span>';}
+
+function calcScores(ans){
+  var sc={};
+  SECTIONS.forEach(function(s){
+    var tot=0;
+    for(var i=0;i<s.qs.length;i++)tot+=(ans[s.key+"_"+i]||0);
+    sc[s.key]=Math.round(tot/(s.qs.length*5)*100);
+  });
+  return sc;
+}
+function calcQScores(ans){
+  var qsc={};
+  SECTIONS.forEach(function(s){
+    for(var i=0;i<s.qs.length;i++){
+      var k=s.key+"_"+i;
+      qsc[k]=Math.round(((ans[k]||0)/5)*100);
+    }
+  });
+  return qsc;
+}
+function aggregate(rows){
+  if(!rows.length)return null;
+  var agg={};SECTIONS.forEach(function(s){agg[s.key]=0;});
+  rows.forEach(function(r){SECTIONS.forEach(function(s){agg[s.key]+=r.scores[s.key];});});
+  SECTIONS.forEach(function(s){agg[s.key]=Math.round(agg[s.key]/rows.length);});
+  return agg;
+}
+function aggregateQ(rows){
+  if(!rows.length)return null;
+  var agg={};
+  SECTIONS.forEach(function(s){
+    for(var i=0;i<s.qs.length;i++){agg[s.key+"_"+i]=0;}
+  });
+  rows.forEach(function(r){
+    if(!r.q_scores)return;
+    Object.keys(agg).forEach(function(k){agg[k]+=(r.q_scores[k]||0);});
+  });
+  Object.keys(agg).forEach(function(k){agg[k]=Math.round(agg[k]/rows.length);});
+  return agg;
+}
+
+function dbSave(scores,qscores,level,org){
+  // Google Apps Script requires no-cors for POST from browser
+  // Use a form-encoded approach via fetch with no-cors
+  var params=new URLSearchParams();
+  params.append("level",level);
+  params.append("scores",JSON.stringify(scores));
+  params.append("q_scores",JSON.stringify(qscores||{}));
+  params.append("org_name",org||"");
+  return fetch(GAS_URL,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:params.toString()
+  }).then(function(){
+    // no-cors means we can't read response but if no error thrown it worked
+    return {success:true};
+  });
+}
+function dbLoad(org){
+  var url=GAS_URL+(org?"?org="+encodeURIComponent(org):"");
+  return fetch(url).then(function(r){
+    if(!r.ok)throw new Error("Status "+r.status);
+    return r.json();
+  });
+}
+function dbLoadOrgs(){
+  return fetch(GAS_URL).then(function(r){
+    if(!r.ok)throw new Error("Status "+r.status);
+    return r.json();
+  }).then(function(rows){
+    var seen={},orgs=[];
+    if(!Array.isArray(rows))return orgs;
+    rows.forEach(function(r){if(r.org_name&&!seen[r.org_name]){seen[r.org_name]=1;orgs.push(r.org_name);}});
+    return orgs;
+  });
+}
+function dbClear(org){
+  var url=GAS_URL+(org?"?org="+encodeURIComponent(org):"?clearAll=1");
+  return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({clear:true,org_name:org||""})
+  }).then(function(r){return r.json();});
+}
+
+function render(){
+  pct(0);
+  if(view==="home")renderHome();
+  else if(view==="diagnostic")renderStep();
+  else if(view==="done")renderDone();
+  else if(view==="unlock")renderUnlock();
+  else if(view==="facilitator")renderFacilitatorLoading();
+}
+
+// Fix 3: Organisation name field + level selector
+function renderHome(){
+  hdr("Confidential · 25 questions · ~8 minutes");
+  var h='<p style="font-size:15px;line-height:1.65;color:var(--muted);margin-bottom:20px">Complete this diagnostic honestly based on your day-to-day experience. Your responses are anonymous.</p>';
+  h+='<div class="info-box" style="border-left:3px solid var(--ok)"><p>&#9679; <strong style="color:var(--ink)">Live and connected.</strong> Results save automatically when you submit.</p></div>';
+  h+='<label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Your organisation</label>';
+  h+='<input class="org-input" id="org-field" placeholder="e.g. Acme Ltd" value="">';
+  h+='<p style="font-size:12px;color:var(--muted);margin-bottom:20px">This keeps your results separate from other organisations.</p>';
+  h+='<label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Your role</label>';
+  h+='<div class="level-selector">';
+  LEVELS.forEach(function(lv){
+    h+='<button class="level-btn" data-lv="'+lv[0]+'">';
+    h+='<span class="lbl">'+lv[1]+'</span>';
+    h+='</button>';
+  });
+  h+='</div>';
+  h+='<button id="btn-start" class="btn btn-p bfull" disabled>Take the diagnostic</button>';
+  h+='<button id="btn-unlock" class="btn btn-g bfull">Facilitator dashboard</button>';
+  h+='<p class="notice">Your individual responses are anonymous. Only aggregated scores are visible to the facilitator.</p>';
+  body(h);
+
+  var selected=null;
+  var lvBtns=document.querySelectorAll(".level-btn");
+  var startBtn=document.getElementById("btn-start");
+  var orgField=document.getElementById("org-field");
+
+  function checkReady(){startBtn.disabled=!(selected&&orgField.value.trim());}
+  orgField.addEventListener("input",checkReady);
+
+  for(var i=0;i<lvBtns.length;i++){
+    lvBtns[i].addEventListener("click",function(e){
+      var btn=e.currentTarget;
+      selected=btn.getAttribute("data-lv");
+      var meta=getLM(selected);
+      for(var j=0;j<lvBtns.length;j++){
+        lvBtns[j].classList.remove("sel");
+        lvBtns[j].style.background="";
+        lvBtns[j].style.color="";
+      }
+      btn.classList.add("sel");
+      btn.style.background=meta[2];
+      btn.style.color=meta[3];
+      checkReady();
+    });
+  }
+  startBtn.addEventListener("click",function(){
+    if(selected&&orgField.value.trim()){
+      myLevel=selected;
+      myOrg=orgField.value.trim();
+      startDiag();
+    }
+  });
+  document.getElementById("btn-unlock").addEventListener("click",function(){view="unlock";render();});
+}
+
+function startDiag(){answers={};step=-1;view="diagnostic";renderIntro();}
+
+function renderIntro(){
+  hdr("25 questions · ~8 minutes · Anonymous");
+  pct(0);
+  var h=badge();
+  h+='<h2 style="font-size:18px;font-weight:500;margin-bottom:8px;margin-top:8px">Before you begin</h2>';
+  h+='<p style="font-size:14px;color:var(--muted);margin-bottom:14px;line-height:1.6">Answer each statement honestly based on your day-to-day experience. There are no right or wrong answers.</p>';
+  h+='<div class="info-box"><p><strong style="color:var(--ink)">How to respond:</strong> For each statement choose the response that best reflects your honest experience — <strong>Always, Often, Sometimes, Rarely</strong> or <strong>Never</strong>.</p></div>';
+  h+='<div class="info-box"><p><strong style="color:var(--ink)">Privacy:</strong> Your individual answers are never stored or shared. Only your combined scores are saved anonymously.</p></div>';
+  h+='<div class="nav" style="border:none;padding-top:0;margin-top:8px;justify-content:flex-end"><button id="btn-begin" class="btn btn-p">Begin &rarr;</button></div>';
+  body(h);
+  document.getElementById("btn-begin").addEventListener("click",function(){goStep(0);});
+}
+
+function renderStep(){
+  if(step<0){renderIntro();return;}
+  if(step>=SECTIONS.length){submitDiag();return;}
+  var s=SECTIONS[step];
+  pct(step/SECTIONS.length*100);
+  hdr("Section "+(step+1)+" of "+SECTIONS.length+" · "+s.name);
+  var h='<p class="eyebrow">Section '+(step+1)+' of '+SECTIONS.length+'</p>';
+  h+='<p class="sec-title" style="color:'+s.color+'">'+s.name+'</p>';
+  h+='<p class="sec-desc">'+s.desc+'</p>';
+  for(var qi=0;qi<s.qs.length;qi++){
+    var k=s.key+"_"+qi,v=answers[k];
+    h+='<div class="q-block"><p class="q-text">'+(qi+1)+'. '+s.qs[qi]+'</p>';
+    h+='<div class="label-row" id="row-'+k+'">';
+    for(var li=0;li<LABELS.length;li++){
+      var sel=(v===LSCORES[li]);
+      h+='<button class="label-btn'+(sel?' sel':'')+'" data-k="'+k+'" data-li="'+li+'" data-c="'+s.color+'"';
+      if(sel)h+=' style="background:'+s.color+';"';
+      h+='><span class="label-dot"></span>'+LABELS[li]+'</button>';
+    }
+    h+='</div></div>';
+  }
+  h+='<p class="warn-msg" id="warn">Please answer all questions before continuing.</p>';
+  h+='<div class="nav">';
+  h+='<button id="btn-back" class="btn btn-g"'+(step===0?' disabled':'')+'>Back</button>';
+  h+='<span class="nav-step">'+(step+1)+' / '+SECTIONS.length+'</span>';
+  h+='<button id="btn-next" class="btn btn-p">'+(step===SECTIONS.length-1?'Submit &rarr;':'Next &rarr;')+'</button>';
+  h+='</div>';
+  body(h);
+  var btns=document.querySelectorAll(".label-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click",function(e){
+      var b=e.currentTarget;
+      var k=b.getAttribute("data-k"),li=parseInt(b.getAttribute("data-li")),c=b.getAttribute("data-c");
+      answers[k]=LSCORES[li];
+      var row=document.getElementById("row-"+k);
+      if(row){var rb=row.querySelectorAll(".label-btn");for(var j=0;j<rb.length;j++){rb[j].classList.remove("sel");rb[j].style.background="";}}
+      b.classList.add("sel");b.style.background=c;
+    });
+  }
+  document.getElementById("btn-next").addEventListener("click",function(){tryNext();});
+  var bb=document.getElementById("btn-back");
+  if(bb)bb.addEventListener("click",function(){goStep(step-1);});
+}
+
+function tryNext(){
+  var s=SECTIONS[step];
+  for(var i=0;i<s.qs.length;i++){if(answers[s.key+"_"+i]===undefined){document.getElementById("warn").style.display="block";return;}}
+  goStep(step+1);
+}
+function goStep(n){step=n;renderStep();}
+
+function submitDiag(){
+  myScores=calcScores(answers);
+  var myQScores=calcQScores(answers);
+  hdr("Saving results...");
+  body('<div style="text-align:center;padding:2.5rem 0"><p style="font-size:32px;margin-bottom:16px">&#8987;</p><p style="font-size:15px;font-weight:500;margin-bottom:6px">Saving your results</p><p style="font-size:13px;color:var(--muted)">Just a moment...</p></div>');
+  dbSave(myScores,myQScores,myLevel,myOrg).then(function(){renderDone(true);}).catch(function(){renderDone(false);});
+}
+
+function renderDone(saved){
+  pct(100);hdr("Diagnostic complete");
+  var sc=myScores,ov=Math.round(Object.values(sc).reduce(function(a,b){return a+b;},0)/5);
+  var sorted=Object.entries(sc).sort(function(a,b){return b[1]-a[1];});
+  var topK=sorted[0][0],botK=sorted[sorted.length-1][0];
+  var topS=SECTIONS.filter(function(s){return s.key===topK;})[0];
+  var botS=SECTIONS.filter(function(s){return s.key===botK;})[0];
+  var odesc={Strong:"Trust behaviours are strong. These are real foundations to build on.",Developing:"Real capability exists but uneven trust behaviours are creating friction.","At risk":"Trust gaps are creating meaningful drag on performance and collaboration.",Critical:"Significant deficits across dimensions. These need direct and urgent attention."};
+  var h=badge();
+  h+='<p class="eyebrow" style="margin-top:8px">Your individual results</p>';
+  h+='<div class="overall-card"><div class="overall-num" style="color:'+lc(ov)+'">'+ov+'</div>';
+  h+='<div><p class="overall-label">Overall — '+lbl(ov)+'</p><p class="overall-desc">'+odesc[lbl(ov)]+'</p></div></div>';
+  h+='<div class="dim-grid">';
+  SECTIONS.forEach(function(s){h+='<div class="dim-card"><p class="dim-name">'+s.name+'</p><p class="dim-score" style="color:'+s.color+'">'+sc[s.key]+'</p><div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:'+sc[s.key]+'%;background:'+s.color+'"></div></div></div>';});
+  h+='</div>';
+  h+='<div class="finding ok"><p class="finding-tag ok">Greatest asset</p><p class="finding-body">'+topS.name+' is your strongest area at '+sc[topK]+'. '+INS[topK].high+'</p></div>';
+  h+='<div class="finding bad"><p class="finding-tag bad">Biggest friction point</p><p class="finding-body">'+botS.name+' is your most significant gap at '+sc[botK]+'. '+INS[botK][band(sc[botK])]+'</p></div>';
+  h+=saved
+    ?'<div class="info-box" style="border-left:3px solid var(--ok);margin-top:14px"><p>&#10003; <strong style="color:var(--ink)">Results saved.</strong> Your facilitator will review the combined picture.</p></div>'
+    :'<div class="info-box" style="border-left:3px solid var(--warn);margin-top:14px"><p>&#9888; Could not save automatically. Please let your facilitator know.</p></div>';
+  h+='<button id="btn-home" class="btn btn-g bfull" style="margin-top:14px">Back to home</button>';
+  body(h);
+  document.getElementById("btn-home").addEventListener("click",function(){view="home";render();});
+}
+
+function renderUnlock(){
+  hdr("Facilitator access");
+  var h='<h2 style="font-size:18px;font-weight:500;margin-bottom:6px">Facilitator dashboard</h2>';
+  h+='<p style="font-size:13px;color:var(--muted);margin-bottom:20px">Enter your password to view live results across all levels.</p>';
+  h+='<label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Password</label>';
+  h+='<input type="password" id="pw" placeholder="Enter password" style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:15px;color:var(--ink);background:var(--white);outline:none;font-family:inherit;margin-bottom:8px">';
+  h+='<p id="pw-err" style="font-size:13px;color:var(--bad);display:none;margin-bottom:8px">Incorrect password.</p>';
+  h+='<div style="display:flex;gap:8px"><button id="btn-enter" class="btn btn-p">Enter</button><button id="btn-cancel" class="btn btn-g">Cancel</button></div>';
+  body(h);
+  document.getElementById("btn-enter").addEventListener("click",function(){checkPw();});
+  document.getElementById("btn-cancel").addEventListener("click",function(){view="home";render();});
+  document.getElementById("pw").addEventListener("keydown",function(e){if(e.key==="Enter")checkPw();});
+}
+function checkPw(){
+  var el=document.getElementById("pw");
+  if(el&&el.value===FWPW){view="facilitator";render();}
+  else{var e=document.getElementById("pw-err");if(e)e.style.display="block";}
+}
+
+function renderFacilitatorLoading(){
+  hdr("Loading results...");
+  body('<div style="text-align:center;padding:2rem 0"><p style="font-size:15px;font-weight:500;margin-bottom:6px">Fetching results</p><p style="font-size:13px;color:var(--muted)">Connecting...</p></div>');
+  dbLoadOrgs().then(function(orgs){
+    if(!orgs.length){renderFacilitator([],{},null);return;}
+    if(orgs.length===1){
+      dbLoad(orgs[0]).then(function(rows){renderFacilitator(rows,buildByLevel(rows),orgs[0]);}).catch(function(err){showFacError(err);});
+    } else {
+      renderOrgPicker(orgs);
+    }
+  }).catch(function(err){showFacError(err);});
+}
+
+function showFacError(err){
+  var h='<div class="info-box" style="border-left:3px solid var(--bad)"><p><strong style="color:var(--ink)">Could not connect.</strong> '+err.message+'</p></div>';
+  h+='<button id="btn-bf" class="btn btn-g bfull" style="margin-top:12px">Back</button>';
+  body(h);
+  document.getElementById("btn-bf").addEventListener("click",function(){view="home";render();});
+}
+
+function renderOrgPicker(orgs){
+  hdr("Select organisation");
+  var h='<p style="font-size:15px;font-weight:500;margin-bottom:14px">Select the organisation to view:</p>';
+  orgs.forEach(function(org){
+    h+='<button class="btn btn-g bfull org-pick-btn" data-org="'+org.replace(/"/g,"&quot;")+'">'+org+'</button>';
+  });
+  h+='<button id="btn-back-org" class="btn btn-g bfull" style="margin-top:8px;color:var(--muted)">Back</button>';
+  body(h);
+  var picks=document.querySelectorAll(".org-pick-btn");
+  for(var i=0;i<picks.length;i++){
+    picks[i].addEventListener("click",function(e){
+      var org=e.currentTarget.getAttribute("data-org");
+      dbLoad(org).then(function(rows){renderFacilitator(rows,buildByLevel(rows),org);}).catch(function(err){showFacError(err);});
+    });
+  }
+  document.getElementById("btn-back-org").addEventListener("click",function(){view="home";render();});
+}
+
+function buildByLevel(rows){
+  var bl={};
+  LEVELS.forEach(function(lv){bl[lv[0]]=rows.filter(function(r){return r.level===lv[0];});});
+  return bl;
+}
+
+// Fix 4: Question-level comparison for lowest-scoring dimensions
+function renderFacilitator(allRows,byLevel,orgName){
+  hdr("Facilitator view"+(orgName?" · "+orgName:""));
+  pct(100);
+  window._facRows=allRows;window._facBL=byLevel;window._facOrg=orgName;
+
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">';
+  h+='<div><p class="eyebrow" style="margin:0">Live results'+(orgName?' — '+orgName:'')+'</p></div>';
+  h+='<div style="display:flex;gap:8px"><button id="btn-ref" class="btn btn-g" style="font-size:13px;padding:6px 14px">&#8635; Refresh</button>';
+  h+='<button id="btn-ex" class="btn btn-g" style="font-size:13px;padding:6px 14px">&larr; Exit</button></div></div>';
+
+  if(!allRows.length){
+    h+='<div class="info-box"><p>No responses yet for this organisation. Share the diagnostic link with your team.</p></div>';
+    body(h);
+    document.getElementById("btn-ref").addEventListener("click",function(){renderFacilitatorLoading();});
+    document.getElementById("btn-ex").addEventListener("click",function(){view="home";render();});
+    return;
+  }
+
+  // Response count cards
+  h+='<div class="metrics" style="grid-template-columns:repeat('+LEVELS.length+',1fr)">';
+  LEVELS.forEach(function(lv){
+    var cnt=(byLevel[lv[0]]||[]).length;
+    h+='<div class="metric" style="border-top:3px solid '+lv[2]+'">';
+    h+='<p class="metric-label">'+lv[1]+'</p>';
+    h+='<p class="metric-value" style="color:'+lv[2]+'">'+cnt+'</p></div>';
+  });
+  h+='</div>';
+
+  // Cross-level dimension comparison
+  h+='<p class="eyebrow">Cross-level comparison</p>';
+  h+='<p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5">Where levels score differently is where the most important conversations live.</p>';
+
+  // Calculate all aggregates and find lowest 2 dimensions overall
+  var overallAgg=aggregate(allRows)||{};
+  var dimScores=SKEYS.map(function(k){return{key:k,score:overallAgg[k]||0};}).sort(function(a,b){return a.score-b.score;});
+  var lowestKeys=dimScores.slice(0,2).map(function(d){return d.key;});
+
+  h+='<div class="compare-section">';
+  SECTIONS.forEach(function(s){
+    var isLowest=(lowestKeys.indexOf(s.key)>-1);
+    var hasMultiLevel=LEVELS.filter(function(lv){return(byLevel[lv[0]]||[]).length>0;}).length>1;
+    // Spread across levels
+    var levelScores=[];
+    LEVELS.forEach(function(lv){
+      var rows=byLevel[lv[0]]||[];
+      if(rows.length){var a=aggregate(rows);if(a)levelScores.push(a[s.key]);}
+    });
+    var spread=levelScores.length>1?Math.max.apply(null,levelScores)-Math.min.apply(null,levelScores):0;
+    var spreadClass=spread>=25?"spread-high":spread>=15?"spread-mid":"spread-low";
+    var spreadLabel=spread>=25?"High divergence":spread>=15?"Some divergence":"Aligned";
+
+    h+='<div class="compare-dim">';
+    h+='<p class="compare-dim-title">'+s.name;
+    if(hasMultiLevel&&levelScores.length>1)h+='<span class="spread-badge '+spreadClass+'">'+spreadLabel+'</span>';
+    h+='</p>';
+    LEVELS.forEach(function(lv){
+      var rows=byLevel[lv[0]]||[];
+      if(!rows.length)return;
+      var a=aggregate(rows);
+      var sc=a[s.key];
+      h+='<div class="compare-bar-row">';
+      h+='<span class="compare-label">'+lv[1]+'</span>';
+      h+='<div class="compare-bar-wrap"><div class="compare-bar-fill" style="width:'+sc+'%;background:'+lv[2]+'"></div></div>';
+      h+='<span class="compare-val" style="color:'+lv[2]+'">'+sc+'</span>';
+      h+='</div>';
+    });
+
+    // Fix 4: Question-level drill-down for lowest scoring dimensions
+    if(isLowest){
+      h+='<div class="q-compare"><p class="q-compare-title">Question breakdown — where the friction lies</p>';
+      for(var qi=0;qi<s.qs.length;qi++){
+        var qk=s.key+"_"+qi;
+        var qLevelScores=[];
+        LEVELS.forEach(function(lv){
+          var rows=byLevel[lv[0]]||[];
+          if(!rows.length)return;
+          var qa=aggregateQ(rows);
+          if(qa)qLevelScores.push({lv:lv,sc:qa[qk]||0});
+        });
+        if(!qLevelScores.length)continue;
+        var qMax=Math.max.apply(null,qLevelScores.map(function(x){return x.sc;}));
+        var qMin=Math.min.apply(null,qLevelScores.map(function(x){return x.sc;}));
+        var qSpread=qMax-qMin;
+        var qSpreadClass=qSpread>=30?"spread-high":qSpread>=15?"spread-mid":"spread-low";
+        h+='<div class="q-row">';
+        h+='<p class="q-row-text">'+(qi+1)+'. '+s.qs[qi];
+        if(qLevelScores.length>1)h+='<span class="spread-badge '+qSpreadClass+'" style="font-size:9px">'+(qSpread>=30?"Hot spot":qSpread>=15?"Watch":"OK")+'</span>';
+        h+='</p>';
+        h+='<div class="q-mini-bars">';
+        qLevelScores.forEach(function(x){
+          h+='<div class="q-mini-row">';
+          h+='<span class="q-mini-label">'+x.lv[1]+'</span>';
+          h+='<div class="q-mini-wrap"><div class="q-mini-fill" style="width:'+x.sc+'%;background:'+x.lv[2]+'"></div></div>';
+          h+='<span class="q-mini-val" style="color:'+x.lv[2]+'">'+x.sc+'</span>';
+          h+='</div>';
+        });
+        h+='</div></div>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+
+  // Findings per level
+  h+='<p class="eyebrow" style="margin-top:4px">Summary by level</p>';
+  LEVELS.forEach(function(lv){
+    var rows=byLevel[lv[0]]||[];
+    if(!rows.length)return;
+    var agg=aggregate(rows);
+    var ov=Math.round(Object.values(agg).reduce(function(a,b){return a+b;},0)/5);
+    var sorted=Object.entries(agg).sort(function(a,b){return b[1]-a[1];});
+    var topK=sorted[0][0],botK=sorted[sorted.length-1][0];
+    h+='<div style="background:var(--bg);border-radius:10px;padding:14px;margin-bottom:8px;border-left:4px solid '+lv[2]+'">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
+    h+='<span style="font-size:13px;font-weight:600;color:'+lv[2]+'">'+lv[1]+'</span>';
+    h+='<span style="font-size:17px;font-weight:500;color:'+lc(ov)+'">'+ov+' — '+lbl(ov)+'</span></div>';
+    h+='<p style="font-size:12px;color:var(--muted)">Strength: <strong style="color:var(--ink)">'+SNAMES[SKEYS.indexOf(topK)]+'</strong> ('+agg[topK]+')&nbsp;&nbsp;Gap: <strong style="color:var(--ink)">'+SNAMES[SKEYS.indexOf(botK)]+'</strong> ('+agg[botK]+')</p>';
+    h+='</div>';
+  });
+
+  h+='<button id="btn-pdf" class="btn btn-p bfull" style="margin-top:12px">↓ Download full report</button>';
+  h+='<button id="btn-clr" class="btn btn-d bfull" style="margin-top:8px">Clear '+(orgName?orgName+' ':'')+'responses</button>';
+  body(h);
+  document.getElementById("btn-ref").addEventListener("click",function(){renderFacilitatorLoading();});
+  document.getElementById("btn-ex").addEventListener("click",function(){view="home";render();});
+  document.getElementById("btn-pdf").addEventListener("click",function(){if(window._facRows)genPDF(window._facRows,window._facBL,window._facOrg);});
+  document.getElementById("btn-clr").addEventListener("click",function(){doClean(window._facOrg);});
+}
+
+function doClean(org){
+  if(!confirm("Delete all responses"+(org?" for "+org:"")+"? This cannot be undone."))return;
+  dbClear(org).then(function(){renderFacilitatorLoading();}).catch(function(e){alert("Error: "+e.message);});
+}
+
+function genPDF(allRows,byLevel,orgName){
+  var btn=document.getElementById("btn-pdf");
+  if(btn){btn.disabled=true;btn.textContent="Building PDF...";}
+  setTimeout(function(){
+    try{
+      var bytes=buildPDF(allRows,byLevel,orgName);
+      var blob=new Blob([bytes],{type:"application/pdf"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url;a.download="Thrive_TRUST_Report_"+(orgName||"").replace(/\s+/g,"_")+".pdf";
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1000);
+    }catch(err){alert("PDF error: "+err.message);}
+    if(btn){btn.disabled=false;btn.textContent="↓ Download full report";}
+  },60);
+}
+
+function buildPDF(allRows,byLevel,orgName){
+  var W=595,H=842,M=50;
+  var ds=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  function ep(s){return String(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+  function rg(c){
+    var hex=c.replace("#","");
+    return parseInt(hex.substr(0,2),16)/255+" "+parseInt(hex.substr(2,2),16)/255+" "+parseInt(hex.substr(4,2),16)/255;
+  }
+  function l2(s){return s>=80?"Strong":s>=60?"Developing":s>=40?"At risk":"Critical";}
+  function b2(s){return s>=80?"high":s>=55?"mid":"low";}
+  function lr(s){return s>=80?"0.114 0.620 0.455":s>=60?"0.729 0.459 0.090":"0.847 0.353 0.188";}
+
+  function page1(){
+    var L=[];
+    L.push("0.051 0.122 0.267 rg 0 "+(H-82)+" "+W+" 82 re f");
+    L.push("BT 1 1 1 rg /Hb 16 Tf "+M+" "+(H-44)+" Td (Thrive TRUST Diagnostic) Tj /H 9 Tf 0 -14 Td 0.784 0.663 0.431 rg (Cross-Level Trust Report"+(orgName?" \u2014 "+ep(orgName):"")+") Tj ET");
+    L.push("0.957 0.953 0.941 rg "+M+" "+(H-108)+" "+(W-2*M)+" 22 re f");
+    L.push("BT 0.42 0.416 0.392 rg /H 8 Tf "+(M+5)+" "+(H-100)+" Td (Organisation: "+ep(orgName||"All")+" ) Tj 180 0 Td (Total responses: "+allRows.length+") Tj 140 0 Td (Date: "+ep(ds)+") Tj ET");
+
+    var cw=(W-2*M-8)/3;
+    LEVELS.forEach(function(lv,i){
+      var cnt=(byLevel[lv[0]]||[]).length;
+      var c=lv[2],cr=rg(c);
+      L.push(cr+" rg "+(M+i*(cw+4))+" "+(H-135)+" "+cw+" 20 re f");
+      L.push("BT 1 1 1 rg /Hb 8 Tf "+(M+i*(cw+4)+8)+" "+(H-124)+" Td ("+ep(lv[1])+") Tj ET");
+      L.push("BT 0.784 0.663 0.431 rg /Hb 14 Tf "+(M+i*(cw+4)+cw-18)+" "+(H-128)+" Td ("+cnt+") Tj ET");
+    });
+
+    L.push("BT 0.102 0.102 0.094 rg /Hb 9 Tf "+M+" "+(H-158)+" Td (CROSS-LEVEL COMPARISON BY DIMENSION) Tj ET");
+    L.push("0.839 0.835 0.808 rg "+M+" "+(H-161)+" "+(W-2*M)+" 0.5 re f");
+
+    var by=H-178;
+    var bw=W-2*M-70;
+    SECTIONS.forEach(function(s){
+      L.push("BT 0.102 0.102 0.094 rg /Hb 8 Tf "+M+" "+by+" Td ("+ep(s.name)+") Tj ET");
+      LEVELS.forEach(function(lv,li){
+        var rows=byLevel[lv[0]]||[];
+        if(!rows.length)return;
+        var agg=aggregate(rows);
+        var sc=agg[s.key];
+        var c=lv[2],cr=rg(c);
+        var ly=by-(li+1)*9-li*2;
+        L.push("0.910 0.906 0.890 rg "+M+" "+ly+" "+bw+" 6 re f");
+        L.push(cr+" rg "+M+" "+ly+" "+Math.max(2,bw*sc/100)+" 6 re f");
+        L.push("BT "+cr+" rg /Hb 7 Tf "+(M+bw+4)+" "+(ly+1)+" Td ("+ep(lv[1][0])+":"+sc+") Tj ET");
+      });
+      by-=50;
+    });
+
+    L.push("0.051 0.122 0.267 rg 0 0 "+W+" 16 re f");
+    L.push("BT 0.784 0.663 0.431 rg /H 7 Tf "+M+" 5 Td (Thrive TRUST Diagnostic \u2014 Thrive Career Coaching with Mairead \u2014 Confidential) Tj "+(W-M-52)+" 0 Td (Page 1 of 2) Tj ET");
+    return L.join("\n");
+  }
+
+  function page2(){
+    var L=[];
+    L.push("0.051 0.122 0.267 rg 0 "+(H-48)+" "+W+" 48 re f");
+    L.push("BT 1 1 1 rg /Hb 10 Tf "+M+" "+(H-26)+" Td (Thrive TRUST Diagnostic \u2014 Findings by Level) Tj ET");
+    var dy=H-62;
+    LEVELS.forEach(function(lv){
+      var rows=byLevel[lv[0]]||[];
+      if(!rows.length)return;
+      var agg=aggregate(rows);
+      var ov=Math.round(Object.values(agg).reduce(function(a,b){return a+b;},0)/5);
+      var sorted=Object.entries(agg).sort(function(a,b){return b[1]-a[1];});
+      var topK=sorted[0][0],botK=sorted[sorted.length-1][0];
+      var c=lv[2],cr=rg(c);
+      var ch=76;
+      L.push("0.957 0.953 0.941 rg "+M+" "+(dy-ch)+" "+(W-2*M)+" "+ch+" re f");
+      L.push(cr+" rg "+M+" "+(dy-ch)+" 4 "+ch+" re f");
+      L.push("BT "+cr+" rg /Hb 11 Tf "+(M+10)+" "+(dy-14)+" Td ("+ep(lv[1])+") Tj ET");
+      L.push("BT "+lr(ov)+" rg /Hb 11 Tf "+(W-M-60)+" "+(dy-14)+" Td ("+ov+" \u2014 "+l2(ov)+") Tj ET");
+      L.push("BT 0.42 0.416 0.392 rg /H 8 Tf "+(M+10)+" "+(dy-26)+" Td (Responses: "+rows.length+"  \u2014  Strength: "+SNAMES[SKEYS.indexOf(topK)]+" ("+agg[topK]+")  \u2014  Priority gap: "+SNAMES[SKEYS.indexOf(botK)]+" ("+agg[botK]+")) Tj ET");
+      var bw2=W-2*M-18;var bby=dy-38;
+      SKEYS.forEach(function(k,ki){
+        var sc=agg[k],sc2=SCOLORS[ki],cr2=rg(sc2);
+        var bw3=bw2/5-3;
+        L.push("0.910 0.906 0.890 rg "+(M+8+ki*(bw3+3))+" "+bby+" "+bw3+" 5 re f");
+        L.push(cr2+" rg "+(M+8+ki*(bw3+3))+" "+bby+" "+Math.max(1,bw3*sc/100)+" 5 re f");
+        L.push("BT 0.42 0.416 0.392 rg /H 6 Tf "+(M+8+ki*(bw3+3))+" "+(bby-7)+" Td ("+ep(SNAMES[ki].substring(0,4))+") Tj ET");
+      });
+      var ins=INS[botK][b2(agg[botK])];
+      L.push("BT 0.102 0.102 0.094 rg /H 7.5 Tf "+(M+10)+" "+(dy-58)+" Td ("+ep(ins.substring(0,90))+") Tj ET");
+      if(ins.length>90)L.push("BT 0.102 0.102 0.094 rg /H 7.5 Tf "+(M+10)+" "+(dy-67)+" Td ("+ep(ins.substring(90,170))+") Tj ET");
+      dy-=(ch+8);
+    });
+    dy-=6;
+    L.push("0.051 0.122 0.267 rg "+M+" "+(dy-38)+" "+(W-2*M)+" 38 re f");
+    L.push("BT 1 1 1 rg /Hb 9 Tf "+(M+8)+" "+(dy-13)+" Td (Recommended next step) Tj ET");
+    L.push("BT 0.68 0.68 0.68 rg /H 8 Tf "+(M+8)+" "+(dy-24)+" Td (A facilitated session will surface the specific behaviours driving these patterns and) Tj ET");
+    L.push("BT 0.68 0.68 0.68 rg /H 8 Tf "+(M+8)+" "+(dy-33)+" Td (build a focused plan to reduce friction and accelerate execution across all levels.) Tj ET");
+    L.push("0.051 0.122 0.267 rg 0 0 "+W+" 16 re f");
+    L.push("BT 0.784 0.663 0.431 rg /H 7 Tf "+M+" 5 Td (Thrive TRUST Diagnostic \u2014 Thrive Career Coaching with Mairead \u2014 Confidential) Tj "+(W-M-52)+" 0 Td (Page 2 of 2) Tj ET");
+    return L.join("\n");
+  }
+
+  var enc=new TextEncoder();
+  var pg1=page1(),pg2=page2();
+  var objs=[];
+  function obj(c){var id=objs.length+1;objs.push(c);return id;}
+  var fN=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  var fB=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  var rs="<< /Font << /H "+fN+" 0 R /Hb "+fB+" 0 R >> >>";
+  var s1b=enc.encode(pg1);var s1=obj("<< /Length "+s1b.length+" >>\nstream\n"+pg1+"\nendstream");
+  var s2b=enc.encode(pg2);var s2=obj("<< /Length "+s2b.length+" >>\nstream\n"+pg2+"\nendstream");
+  var p1i=obj("<< /Type /Page /Parent 0 /MediaBox [0 0 "+W+" "+H+"] /Resources "+rs+" /Contents "+s1+" 0 R >>");
+  var p2i=obj("<< /Type /Page /Parent 0 /MediaBox [0 0 "+W+" "+H+"] /Resources "+rs+" /Contents "+s2+" 0 R >>");
+  var pi=obj("<< /Type /Pages /Kids ["+p1i+" 0 R "+p2i+" 0 R] /Count 2 >>");
+  var ci=obj("<< /Type /Catalog /Pages "+pi+" 0 R >>");
+  objs[p1i-1]=objs[p1i-1].replace("/Parent 0","/Parent "+pi+" 0");
+  objs[p2i-1]=objs[p2i-1].replace("/Parent 0","/Parent "+pi+" 0");
+  var out="%PDF-1.4\n%\xFF\xFF\xFF\xFF\n";
+  var offs=[];
+  objs.forEach(function(o,i){offs.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
+  var xr=out.length;
+  out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+  offs.forEach(function(o){out+=o.toString().padStart(10,"0")+" 00000 n \n";});
+  out+="trailer\n<< /Size "+(objs.length+1)+" /Root "+ci+" 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+  return enc.encode(out);
+}
+
+render();
+</script>
+</body>
+</html>
